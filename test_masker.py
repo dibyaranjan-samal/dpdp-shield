@@ -1,6 +1,6 @@
 import pytest
 
-from masker import mask_phones
+from masker import mask_phones, mask_text
 
 
 @pytest.mark.parametrize(
@@ -24,3 +24,18 @@ def test_leave_ids_and_invalid_numbers_alone():
 def test_numbering_restarts_for_each_message():
     assert mask_phones("9876543210, 9876543210") == "[PHONE_1], [PHONE_2]"
     assert mask_phones("8765432109") == "[PHONE_1]"
+
+
+def test_upi_and_phone_counters_are_independent():
+    text = "Pay rahul@okbank, call +91 87654-32109, ya 9876500000@upi pe bhejo. Call 7654300000."
+    assert mask_text(text) == "Pay [UPI_1], call [PHONE_1], ya [UPI_2] pe bhejo. Call [PHONE_2]."
+
+
+def test_keep_emails_even_with_numeric_usernames():
+    text = "Email rahul@gmail.com, demo+test@example.co.in or 9876500000@example.org."
+    assert mask_text(text) == text
+
+
+def test_upi_punctuation_and_counter_reset():
+    assert mask_text("(demo.user-1@okbank).") == "([UPI_1])."
+    assert mask_text("9876500000@upi") == "[UPI_1]"
