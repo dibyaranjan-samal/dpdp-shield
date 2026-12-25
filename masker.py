@@ -1,4 +1,4 @@
-"""Mask Indian mobile numbers, UPI IDs, emails, PANs and Aadhaar numbers."""
+"""Mask bank accounts, Indian mobile numbers, UPI IDs, emails, PANs and Aadhaar numbers."""
 
 import re
 
@@ -23,9 +23,23 @@ _AADHAAR = (
     r"(?!\w|-\d)"
 )
 
-# Match addresses first. A 91-prefixed mobile takes priority over Aadhaar.
+# Keep the label close to its number so it cannot carry over to another field.
+_LABEL_END = (
+    r"[ \t]*(?:(?:no|number|num|id)\b\.?[ \t]*)?"
+    r"(?:(?:is|hai)\b[ \t]*)?[:=#-]?[ \t]*"
+)
+_ACCOUNT_WORD = r"\b(?:account|a/c|acc|khata)\b"
+_ACCOUNT_LABEL = rf"(?i:{_ACCOUNT_WORD}{_LABEL_END})"
+_ORDER_LABEL = r"(?i:\border\b" + _LABEL_END + ")"
+_DIGITS = r"[0-9]{9,18}(?![\w@]|-\d)"
+_ACCOUNT_AFTER = rf"(?<![\w+-])(?={_DIGITS} (?i:(?:is my|mera) {_ACCOUNT_WORD}))"
+
+# Explicit labels take priority over ambiguous phone and Aadhaar matches.
 _TOKEN = re.compile(
-    rf"(?P<EMAIL>{_EMAIL})|(?P<UPI>{_UPI})|(?P<PHONE>{_MOBILE})"
+    rf"(?P<EMAIL>{_EMAIL})|(?P<UPI>{_UPI})"
+    rf"|(?P<ORDER>{_ORDER_LABEL}{_DIGITS})"
+    rf"|(?:{_ACCOUNT_LABEL}|{_ACCOUNT_AFTER})(?P<ACCOUNT>{_DIGITS})"
+    rf"|(?P<PHONE>{_MOBILE})"
     rf"|(?P<PAN>{_PAN})|(?P<AADHAAR>{_AADHAAR})"
 )
 
@@ -36,8 +50,12 @@ def mask_text(text: str) -> str:
 
     def replacement(match: re.Match) -> str:
         kind = match.lastgroup
+        if kind == "ORDER":
+            return match.group()
+        # For accounts, only the digits belong to the named group.
+        prefix = text[match.start():match.start(kind)]
         counts[kind] += 1
-        return f"[{kind}_{counts[kind]}]"
+        return f"{prefix}[{kind}_{counts[kind]}]"
 
     return _TOKEN.sub(replacement, text)
 

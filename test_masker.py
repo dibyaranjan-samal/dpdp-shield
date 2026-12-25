@@ -80,3 +80,28 @@ def test_skip_invalid_starts_and_longer_numbers():
 @pytest.mark.parametrize("phone", ["+919999999999", "919999999999", "91 99999 99999", "+91-99999-99999"])
 def test_phone_before_aadhaar(phone):
     assert mask_text(f"{phone}, 912222222222") == "[PHONE_1], [AADHAAR_1]"
+
+
+@pytest.mark.parametrize("label", ["Account number is ", "A/C: ", "acc no. ", "mera khata hai "])
+def test_account_labels(label):
+    assert mask_text(label + "000000001") == label + "[ACCOUNT_1]"
+
+
+def test_account_label_after_number():
+    assert mask_text("000000001 mera khata hai") == "[ACCOUNT_1] mera khata hai"
+    assert mask_text("000000002 is my account number") == "[ACCOUNT_1] is my account number"
+
+
+def test_account_lengths_and_numbering():
+    text = "Account 00000000, account 000000000000000001, a/c 0000000000000000001, khata 000000002"
+    assert mask_text(text) == "Account 00000000, account [ACCOUNT_1], a/c 0000000000000000001, khata [ACCOUNT_2]"
+
+
+def test_labels_override_phone_and_aadhaar_shapes():
+    text = "Account 9999999999, order ID: 9999999999, khata 222222222222, Order #222222222222"
+    assert mask_text(text) == "Account [ACCOUNT_1], order ID: 9999999999, khata [ACCOUNT_2], Order #222222222222"
+
+
+def test_account_context_stays_local():
+    text = "Account updated. Order no. 0000000000001, ref 0000000000002, account 9999999999@upi"
+    assert mask_text(text) == "Account updated. Order no. 0000000000001, ref 0000000000002, account [UPI_1]"
