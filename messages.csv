@@ -1,0 +1,14 @@
+message,secret,type
+"bhai call karo 98765 00000",98765 00000,PHONE
+"pan hai abcde1234f mera",abcde1234f,PAN
+"order 123456789012 kab aayega",,NONE
+"mera number +91-90000-00000 hai",+91-90000-00000,PHONE
+"paise bhejo testuser@okbank pe",testuser@okbank,UPI
+"9000000000@upi pe refund karo",9000000000@upi,UPI
+"mail karo demo.user@example.com par",demo.user@example.com,EMAIL
+"aadhaar 2000 0000 0000 update karna hai",2000 0000 0000,AADHAAR
+"mera aadhar no. 200000000000hai",200000000000,AADHAAR
+"account number 000011112222 me daalo",000011112222,ACCOUNT
+"000033334444 ye mera khata hai",000033334444,ACCOUNT
+"PAN: ABCDE 1234 F",ABCDE 1234 F,PAN
+"tracking id 555566667777 check karo",,NONE
