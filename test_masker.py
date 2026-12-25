@@ -17,7 +17,7 @@ def test_hinglish_multiple_numbers():
 
 
 def test_leave_ids_and_invalid_numbers_alone():
-    text = "Orders 987654321012, 1239876543210, 98765-43210-12, ABC9876543210. Codes 5123456789, 987654321."
+    text = "Orders 9876543210123, 1239876543210, 98765-43210-12, ABC9876543210. Codes 5123456789, 987654321."
     assert mask_phones(text) == text
 
 
@@ -54,6 +54,29 @@ def test_skip_longer_ids_and_invalid_pans():
 def test_pan_with_other_identifiers():
     text = "ABCDE1234F@example.org ABCDE1234F@upi 9876500000 ABCDE1234F"
     assert mask_text(text) == "[EMAIL_1] [UPI_1] [PHONE_1] [PAN_1]"
+
+
 def test_small_letter_pan_in_hinglish():
     text = "mera pan abcde1234f hai"
     assert mask_text(text) == "mera pan [PAN_1] hai"
+
+
+def test_aadhaar_formats_and_numbering():
+    text = "Aadhaar 222222222222, 3333 3333 3333, 9999-9999-9999."
+    assert mask_text(text) == "Aadhaar [AADHAAR_1], [AADHAAR_2], [AADHAAR_3]."
+
+
+def test_mask_even_if_check_digit_is_wrong():
+    # At most one final digit can be correct for the same first 11 digits.
+    for number in ("222222222220", "222222222221"):
+        assert mask_text(number) == "[AADHAAR_1]"
+
+
+def test_skip_invalid_starts_and_longer_numbers():
+    text = "000000000000, 1111-1111-1111, 2222222222222, 9999-9999-9999-9999"
+    assert mask_text(text) == text
+
+
+@pytest.mark.parametrize("phone", ["+919999999999", "919999999999", "91 99999 99999", "+91-99999-99999"])
+def test_phone_before_aadhaar(phone):
+    assert mask_text(f"{phone}, 912222222222") == "[PHONE_1], [AADHAAR_1]"
