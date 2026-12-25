@@ -41,6 +41,11 @@ def test_upi_punctuation_and_counter_reset():
     assert mask_text("9876500000@upi") == "[UPI_1]"
 
 
+def test_spaced_pan_and_ordinary_words():
+    text = "April 2024 figures. PAN: ABCDE 1234 F"
+    assert mask_text(text) == "April 2024 figures. PAN: [PAN_1]"
+
+
 def test_pan_case_and_numbering():
     assert mask_text("ABCDE1234F, (xyzab0001c), QwErT9876y.") == "[PAN_1], ([PAN_2]), [PAN_3]."
     assert mask_text("abcde1234f") == "[PAN_1]"
@@ -59,6 +64,16 @@ def test_pan_with_other_identifiers():
 def test_small_letter_pan_in_hinglish():
     text = "mera pan abcde1234f hai"
     assert mask_text(text) == "mera pan [PAN_1] hai"
+
+
+@pytest.mark.parametrize("word", ["hai", "Hain", "se"])
+def test_aadhaar_before_attached_hinglish_word(word):
+    assert mask_text(f"mera 200000000000{word}.") == f"mera [AADHAAR_1]{word}."
+
+
+@pytest.mark.parametrize("value", ["200000000000AB12", "200000000000hai2", "2000000000000", "ID200000000000hai"])
+def test_aadhaar_inside_id_or_longer_number(value):
+    assert mask_text(value) == value
 
 
 def test_aadhaar_formats_and_numbering():

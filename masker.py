@@ -14,13 +14,14 @@ _MOBILE = (
 _EMAIL = r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+"
 _UPI = r"(?<![\w.+@-])[a-zA-Z0-9][a-zA-Z0-9._-]*@[a-zA-Z][a-zA-Z0-9-]*(?![\w@-]|\.\w)"
 
-_PAN = r"(?<![\w-])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![\w-])"
+_PAN = r"(?<![\w-])[A-Za-z]{5} *[0-9]{4} *[A-Za-z](?![\w-])"
 
 # Skip checksum validation so a mistyped Aadhaar is still masked.
 _AADHAAR = (
     r"(?<!\w)(?<!\d-)"
     r"[2-9][0-9]{3}(?:[0-9]{8}|[ -][0-9]{4}[ -][0-9]{4})"
-    r"(?!\w|-\d)"
+    # Accept common Hinglish words without consuming them or allowing arbitrary ID suffixes.
+    r"(?:(?!\w|-\d)|(?=(?i:hai|hain|ka|ki|ke|ko|se|pe|par|mein)\b))"
 )
 
 # Keep the label close to its number so it cannot carry over to another field.
