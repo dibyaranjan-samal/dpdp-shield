@@ -1,4 +1,4 @@
-"""Mask Indian mobile numbers and UPI IDs in free text."""
+"""Mask Indian mobile numbers, UPI IDs, emails and PANs in free text."""
 
 import re
 
@@ -14,17 +14,20 @@ _MOBILE = (
 _EMAIL = r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+"
 _UPI = r"(?<![\w.+@-])[a-zA-Z0-9][a-zA-Z0-9._-]*@[a-zA-Z][a-zA-Z0-9-]*(?![\w@-]|\.\w)"
 
-# Match whole addresses before looking for phone numbers inside them.
-_TOKEN = re.compile(rf"(?P<EMAIL>{_EMAIL})|(?P<UPI>{_UPI})|(?P<PHONE>{_MOBILE})")
+_PAN = r"(?<![\w-])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![\w-])"
+
+# Match whole addresses before looking for phone numbers or PANs inside them.
+_TOKEN = re.compile(
+    rf"(?P<EMAIL>{_EMAIL})|(?P<UPI>{_UPI})|(?P<PHONE>{_MOBILE})|(?P<PAN>{_PAN})"
+)
 
 
 def mask_text(text: str) -> str:
-    """Number phone and UPI matches separately in each message."""
-    counts = {"PHONE": 0, "UPI": 0, "EMAIL": 0}
+    """Number each type of match separately in each message."""
+    counts = {"PHONE": 0, "UPI": 0, "EMAIL": 0, "PAN": 0}
 
     def replacement(match: re.Match) -> str:
         kind = match.lastgroup
-        
         counts[kind] += 1
         return f"[{kind}_{counts[kind]}]"
 

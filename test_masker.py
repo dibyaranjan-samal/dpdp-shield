@@ -39,3 +39,18 @@ def test_mask_emails():
 def test_upi_punctuation_and_counter_reset():
     assert mask_text("(demo.user-1@okbank).") == "([UPI_1])."
     assert mask_text("9876500000@upi") == "[UPI_1]"
+
+
+def test_pan_case_and_numbering():
+    assert mask_text("ABCDE1234F, (xyzab0001c), QwErT9876y.") == "[PAN_1], ([PAN_2]), [PAN_3]."
+    assert mask_text("abcde1234f") == "[PAN_1]"
+
+
+def test_skip_longer_ids_and_invalid_pans():
+    text = "XABCDE1234F ABCDE1234F9 REF-ABCDE1234F ABCDE1234F_2 ABCD1234F ABCDE12345F"
+    assert mask_text(text) == text
+
+
+def test_pan_with_other_identifiers():
+    text = "ABCDE1234F@example.org ABCDE1234F@upi 9876500000 ABCDE1234F"
+    assert mask_text(text) == "[EMAIL_1] [UPI_1] [PHONE_1] [PAN_1]"
