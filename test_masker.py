@@ -54,3 +54,6 @@ def test_skip_longer_ids_and_invalid_pans():
 def test_pan_with_other_identifiers():
     text = "ABCDE1234F@example.org ABCDE1234F@upi 9876500000 ABCDE1234F"
     assert mask_text(text) == "[EMAIL_1] [UPI_1] [PHONE_1] [PAN_1]"
+def test_small_letter_pan_in_hinglish():
+    text = "mera pan abcde1234f hai"
+    assert mask_text(text) == "mera pan [PAN_1] hai"
