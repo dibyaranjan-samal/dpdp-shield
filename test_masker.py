@@ -107,6 +107,17 @@ def test_account_label_after_number():
     assert mask_text("000000002 is my account number") == "[ACCOUNT_1] is my account number"
 
 
+@pytest.mark.parametrize("phrase", ["ye mera khata hai", "is my bank account", "account number"])
+def test_nearby_account_words_after_number(phrase):
+    assert mask_text(f"000033334444 {phrase}") == f"[ACCOUNT_1] {phrase}"
+
+
+@pytest.mark.parametrize("label", ["Order ID", "Tracking ID"])
+def test_account_elsewhere_does_not_mask_ids(label):
+    text = f"{label}: 555566667777 is my account reference. Check account settings."
+    assert mask_text(text) == text
+
+
 def test_account_lengths_and_numbering():
     text = "Account 00000000, account 000000000000000001, a/c 0000000000000000001, khata 000000002"
     assert mask_text(text) == "Account 00000000, account [ACCOUNT_1], a/c 0000000000000000001, khata [ACCOUNT_2]"
