@@ -31,9 +31,9 @@ def test_upi_and_phone_counters_are_independent():
     assert mask_text(text) == "Pay [UPI_1], call [PHONE_1], ya [UPI_2] pe bhejo. Call [PHONE_2]."
 
 
-def test_keep_emails_even_with_numeric_usernames():
+def test_mask_emails():
     text = "Email rahul@gmail.com, demo+test@example.co.in or 9876500000@example.org."
-    assert mask_text(text) == text
+    assert mask_text(text) == "Email [EMAIL_1], [EMAIL_2] or [EMAIL_3]."
 
 
 def test_upi_punctuation_and_counter_reset():
