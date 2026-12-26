@@ -1,3 +1,4 @@
+import argparse
 import csv
 import re
 from collections import Counter
@@ -18,8 +19,15 @@ def fully_hidden(message, secret, kind, masked):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "csv_file", nargs="?", type=Path, default=Path(__file__).with_name("messages.csv"),
+        help="CSV file to evaluate (default: messages.csv next to this script)",
+    )
+    args = parser.parse_args()
+
     totals, passed = Counter(), Counter()
-    with Path(__file__).with_name("messages.csv").open(encoding="utf-8-sig", newline="") as file:
+    with args.csv_file.open(encoding="utf-8-sig", newline="") as file:
         for number, row in enumerate(csv.DictReader(file), start=2):
             message, secret, kind = row["message"], row["secret"], row["type"]
             masked = mask_text(message)

@@ -1,0 +1,16 @@
+message,secret,type
+"90000 11111 pe missed call de do",90000 11111,PHONE
+"raat ko 9000022222, pe call karna",9000022222,PHONE
+"demo123@ybl pe 500 bhej diya",demo123@ybl,UPI
+"mera upi test.user@paytm hai",test.user@paytm,UPI
+"invoice sample_01@example.org pe bhejna",sample_01@example.org,EMAIL
+"id hai fake.name@example.co.in",fake.name@example.co.in,EMAIL
+"sir pancard abcde0000f attach kiya",abcde0000f,PAN
+"PAN-ZZZZZ9999Z check karo",ZZZZZ9999Z,PAN
+"adhar 3000-0000-0000 link nahi hua",3000-0000-0000,AADHAAR
+"uid:400000000000 verify karo",400000000000,AADHAAR
+"a/c no. 000055556666 me refund daal do",000055556666,ACCOUNT
+"sbi acc 000077778888 hai bhai",000077778888,ACCOUNT
+"order 202612260001 kab aayega",,NONE
+"price 1500 hai, 2 din me milega",,NONE
+"meeting 4 pm @office hai",,NONE
