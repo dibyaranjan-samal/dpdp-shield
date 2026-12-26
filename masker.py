@@ -14,7 +14,10 @@ _MOBILE = (
 _EMAIL = r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+"
 _UPI = r"(?<![\w.+@-])[a-zA-Z0-9][a-zA-Z0-9._-]*@[a-zA-Z][a-zA-Z0-9-]*(?![\w@-]|\.\w)"
 
-_PAN = r"(?<![\w-])[A-Za-z]{5} *[0-9]{4} *[A-Za-z](?![\w-])"
+_PAN = (
+    r"(?:(?<![\w-])|(?<=(?i:\bPAN-)))"
+    r"[A-Za-z]{5} *[0-9]{4} *[A-Za-z](?![\w-])"
+)
 
 # Skip checksum validation so a mistyped Aadhaar is still masked.
 _AADHAAR = (
